@@ -114,6 +114,44 @@ class Test extends Operation
         \asort($get);
         \asort($value);
 
-        return \json_encode($get, JSON_UNESCAPED_UNICODE) === \json_encode($value, JSON_UNESCAPED_UNICODE);
+        return $this->valuesAreIdentical($get, $value);
+    }
+
+    private function valuesAreIdentical(mixed $get, mixed $value, int $depth = 0): bool
+    {
+        if ($depth > 512) {
+            return false;
+        }
+
+        if (\is_array($get) && \is_array($value)) {
+            if (\count($get) !== \count($value)) {
+                return false;
+            }
+            foreach ($get as $key => $item) {
+                if (!\array_key_exists($key, $value) || !$this->valuesAreIdentical($item, $value[$key], $depth + 1)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        if (\is_object($get) && \is_object($value)) {
+            $properties = (array) $get;
+            if (\count($properties) !== \count((array) $value)) {
+                return false;
+            }
+            foreach ($properties as $key => $item) {
+                if (!\property_exists($value, $key) || !$this->valuesAreIdentical($item, $value->{$key}, $depth + 1)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        if ((\is_int($get) || \is_float($get)) && (\is_int($value) || \is_float($value))) {
+            return $get == $value;
+        }
+
+        return $get === $value;
     }
 }

@@ -84,7 +84,12 @@ class Add extends Operation
 
         $targetDocument = \json_decode($targetDocument);
 
-        $lastPointerPart = $pointerParts[\count($pointerParts) - 1];
+        $lastPointerPart = (string) $pointerParts[\count($pointerParts) - 1];
+        $parent = \count($pointerParts) >= 2 ? $rootGet : $targetDocument;
+        if (\is_array($parent) && $lastPointerPart !== Pointer::LAST_ARRAY_ELEMENT_CHAR
+            && (!\ctype_digit($lastPointerPart) || (\strlen($lastPointerPart) > 1 && $lastPointerPart[0] === '0'))) {
+            throw new InvalidOperationException('Invalid array index');
+        }
         $replacementValue = $this->getReplacementValue();
 
         if ($get === null && $lastPointerPart !== Pointer::LAST_ARRAY_ELEMENT_CHAR) {

@@ -381,7 +381,6 @@ class DocumentTest extends TestCase
             array(\json_encode(" ")),
             array(\json_encode(null)),
             array(\json_encode(false)),
-            array(\json_encode(array())),
             array(\json_encode(0)),
             array(\json_encode(17)),
             array(\json_encode('0')),

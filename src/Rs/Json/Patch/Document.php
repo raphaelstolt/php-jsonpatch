@@ -49,7 +49,7 @@ class Document
     {
         $patchDocument = \json_decode($patchDocument);
 
-        if ($this->isEmptyPatchDocument($patchDocument)) {
+        if ($this->isInvalidPatchDocument($patchDocument)) {
             $exceptionMessage = \sprintf(
                 "Unable to extract patch operations from '%s'",
                 \json_encode($patchDocument)
@@ -68,9 +68,9 @@ class Document
         return $patchOperations;
     }
 
-    private function isEmptyPatchDocument(mixed $patchDocument):bool
+    private function isInvalidPatchDocument(mixed $patchDocument):bool
     {
-        return (empty($patchDocument) || !\is_array($patchDocument) || \count($patchDocument) === 0);
+        return !\is_array($patchDocument);
     }
 
     /**
